@@ -154,6 +154,12 @@ button[aria-pressed=true]{border-color:var(--gold);background:rgba(226,184,80,.1
 @keyframes shake{15%{transform:translateX(-12px)}30%{transform:translateX(10px)}45%{transform:translateX(-8px)}60%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 @media(prefers-reduced-motion:reduce){.fxw,.fxl{animation:fade 2.6s forwards}.fly{animation:fade 1.4s forwards;transform:translateX(-100%)}.shake,.pl b.up,.pl b.dn{animation:none}}
 @keyframes fade{10%,80%{opacity:1}100%{opacity:0}}
+.timer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 12px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.timer span{font-weight:700}.timer b{font:700 40px/1 Oswald,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+.timer .bar{grid-column:1/-1;height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.timer .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#c9982f,#f0cc6a);border-radius:inherit;transition:width .2s linear}
+.timer.urgent b{color:#ff7b7b;animation:bump .4s}.timer.urgent .bar i{background:linear-gradient(90deg,#c42b2b,#ff7b7b)}
+.timer.rolling b{color:var(--mute)}
 .overlay{position:fixed;inset:0;background:rgba(3,20,13,.82);display:grid;place-items:center;z-index:20;padding:16px}
 </style>
 </head>
@@ -183,7 +189,7 @@ button[aria-pressed=true]{border-color:var(--gold);background:rgba(226,184,80,.1
     <section class="band stage">
       <div class="wheelbox">
         <svg id="wheel" viewBox="-200 -200 400 400" role="img" aria-label="ルーレットホイール"></svg>
-        <div id="result" class="result" aria-live="polite"><p class="empty">チップを置いて、ホストがボールを投げるのを待ちましょう。</p></div>
+        <div id="result" class="result" aria-live="polite"><p class="empty">チップを置いて待ちましょう。30秒ごとに自動でボールが投げられます。</p></div>
       </div>
       <div class="panel">
         <div><h2>テーブルのプレイヤー</h2><div id="players"></div></div>
@@ -199,8 +205,7 @@ button[aria-pressed=true]{border-color:var(--gold);background:rgba(226,184,80,.1
           <button id="se" aria-pressed="true">効果音 オン</button>
           <label>音量 <input id="vol" type="range" min="0" max="100" value="70"></label>
         </div>
-        <button id="spin" class="spin">ボールを投げる</button>
-        <p id="waitTxt" class="wait">ボールはホストが投げます。チップを置いて待っていてください。</p>
+        <div id="timerBox" class="timer" aria-live="off"><span id="timerL">次のボールまで</span><b id="timerN">30</b><div class="bar"><i id="timerBar"></i></div></div>
         <p id="msg" aria-live="polite"></p>
       </div>
     </section>
@@ -306,6 +311,7 @@ const SE={
    g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.2,t+d+.04);g.gain.setValueAtTime(.2,t+d+l*.7);g.gain.exponentialRampToValueAtTime(.0001,t+d+l);
    o.connect(g);g.connect(f);o.start(t+d);o.stop(t+d+l+.05)})},
  allin(){const t=ac.currentTime;for(let j=0;j<8;j++){noise(t+j*.035,.06,.45,2200+j*150,seG);tone(1200+j*110,t+j*.035,.05,'triangle',.08,seG)}[60,64,67,72].forEach((m,i)=>tone(hz(m),t+.3+i*.06,.4,'sawtooth',.05,seG))},
+ beep(sec){const t=ac.currentTime;tone(sec===1?1320:880,t,.12,'square',.05,seG)},
  even(){const t=ac.currentTime;tone(hz(67),t,.15,'triangle',.12,seG);tone(hz(67),t+.18,.2,'triangle',.1,seG)},
  err(){const t=ac.currentTime;tone(180,t,.15,'square',.06,seG)}
 };
@@ -357,17 +363,17 @@ function createRoom(){
  const code=Array.from({length:5},()=>CODECH[Math.floor(rnd()*CODECH.length)]).join('');
  peer=new Peer(PFX+code);
  const to=setTimeout(()=>{if(isHost)return;try{peer.destroy()}catch(e){}lobbyBusy(false);lstat(NETMSG)},12000);
- peer.on('open',()=>{clearTimeout(to);isHost=true;S={code,players:[],bets:[],last:{},phase:'bet',spin:null,result:null,hist:[]};addPlayer(myId,name);enterGame();broadcast()});
+ peer.on('open',()=>{clearTimeout(to);isHost=true;S={code,players:[],bets:[],last:{},phase:'bet',spin:null,result:null,hist:[],nextAt:Date.now()+ROUND};setInterval(hostTick,250);addPlayer(myId,name);enterGame();broadcast()});
  peer.on('connection',c=>{
   c.on('data',m=>hostRecv(c,m));
-  c.on('close',()=>{const pid=conns.get(c);conns.delete(c);const p=P(pid);if(p&&![...conns.values()].includes(pid)){p.online=false;broadcast()}});
+  c.on('close',()=>{const pid=conns.get(c);conns.delete(c);const p=P(pid);if(p&&![...conns.values()].includes(pid)){p.online=false;p.offAt=Date.now();broadcast()}});
  });
  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
  peer.on('error',e=>{if(e.type==='unavailable-id'){clearTimeout(to);peer.destroy();createRoom();return}
   if(!isHost)clearTimeout(to);
   if(!isHost){lobbyBusy(false);lstat('部屋を作れませんでした（'+e.type+'）。少し待ってもう一度試してください。')}});
 }
-function addPlayer(id,name){let p=P(id);if(p){p.online=true;p.name=name;return p}
+function addPlayer(id,name){let p=P(id);if(p){p.online=true;delete p.offAt;p.name=name;return p}
  if(S.players.length>=8)return null;const used=S.players.map(x=>x.color);
  p={id,name,chips:1000,debt:0,color:COLORS.find(c=>!used.includes(c))||'#cccccc',online:true};S.players.push(p);return p}
 function hostRecv(c,m){
@@ -385,7 +391,14 @@ function act(pid,m){const p=P(pid);if(!p||S.phase!=='bet')return;
  else if(m.t==='repeat'){(S.last[pid]||[]).forEach(x=>{if(p.chips>=x.a){p.chips-=x.a;S.bets.push({p:pid,k:x.k,a:x.a})}})}
  else return;
  broadcast()}
-function broadcast(){const msg={t:'state',S};conns.forEach((pid,c)=>{if(c.open)try{c.send(msg)}catch(e){}});onState(JSON.parse(JSON.stringify(S)))}
+function broadcast(){S.hostNow=Date.now();const msg={t:'state',S};conns.forEach((pid,c)=>{if(c.open)try{c.send(msg)}catch(e){}});onState(JSON.parse(JSON.stringify(S)))}
+const ROUND=30000,KICK=600000;
+function hostTick(){
+ if(!isHost||!S)return;const now=Date.now();
+ if(S.phase==='bet'&&now>=S.nextAt){hostThrow();return}
+ if(S.phase!=='bet')return;
+ const gone=S.players.filter(p=>!p.online&&p.offAt&&now-p.offAt>=KICK).map(p=>p.id);
+ if(gone.length){S.players=S.players.filter(p=>!gone.includes(p.id));S.bets=S.bets.filter(x=>!gone.includes(x.p));gone.forEach(id=>delete S.last[id]);broadcast()}}
 function hostThrow(){
  if(!isHost||S.phase!=='bet')return;
  const n=crypto.getRandomValues(new Uint32Array(1))[0]%37,seq=(S.spin?S.spin.seq:0)+1;
@@ -396,7 +409,7 @@ function hostSettle(seq){
  if(!isHost||S.phase!=='spin'||!S.spin||S.spin.seq!==seq)return;const n=S.spin.n,net={},last={};
  S.bets.forEach(x=>{const p=P(x.p);if(!p)return;const r=net[x.p]=net[x.p]||[0,0,0];r[0]+=x.a;(last[x.p]=last[x.p]||[]).push({k:x.k,a:x.a});
   if(win(x.k,n)){const back=x.a*(mult(x.k)+1);p.chips+=back;r[1]+=back;if(mult(x.k)>=8)r[2]=1}});
- Object.assign(S.last,last);S.result={seq,n,net};S.hist=[n,...S.hist].slice(0,20);S.bets=[];S.phase='bet';broadcast()}
+ Object.assign(S.last,last);S.result={seq,n,net};S.hist=[n,...S.hist].slice(0,20);S.bets=[];S.phase='bet';S.nextAt=Date.now()+ROUND;broadcast()}
 
 /* ---- 参加者 ---- */
 function joinRoom(){
@@ -430,7 +443,7 @@ $('copyB').onclick=()=>{const code=$('codeOut').textContent,url=location.href.sp
  try{navigator.clipboard.writeText(txt).then(done,()=>say('コピーできませんでした。部屋コード「'+code+'」を伝えてください。'))}catch(e){say('部屋コード「'+code+'」を伝えてください。')}};
 
 function onState(ns){
- const first=S===null||$('game').hidden;S=ns;
+ const first=S===null||$('game').hidden;S=ns;clockOff=(+S.hostNow||Date.now())-Date.now();
  if(first){seenSpin=S.spin?S.spin.seq:-1;shownRes=S.result?S.result.seq:-1}
  else if(S.spin&&S.spin.seq!==seenSpin){seenSpin=S.spin.seq;if(S.phase==='spin')startBall(S.spin)}
  if(first&&S.result)showResult(S.result,false);
@@ -440,7 +453,7 @@ function maybeResult(){const r=S&&S.result;if(!r||r.seq===shownRes)return;if(bal
 function render(){
  if(!S)return;const me=P(myId),spinning=S.phase==='spin';
  const tot={};S.bets.forEach(x=>tot[x.p]=(tot[x.p]||0)+x.a);
- $('players').innerHTML=S.players.map(p=>`<div class="pl${p.id===myId?' me':''}${p.online?'':' off'}" data-pid="${esc(p.id)}"><span class="dot" style="background:${okCol(p.color)}"></span><span class="nm">${esc(p.name)}${p.id===myId?'<small>あなた</small>':''}${S.players[0].id===p.id?'<small>ホスト</small>':''}${p.online?'':'<small>オフライン</small>'}</span><span><b>${Math.round(p.id in shown?shown[p.id]:(+p.chips||0)).toLocaleString()}</b>${+p.debt?`<span class="debt">-${(+p.debt).toLocaleString()}</span>`:''}${tot[p.id]?`<span class="bt">賭け ${tot[p.id]}</span>`:''}</span></div>`).join('');
+ $('players').innerHTML=S.players.map(p=>`<div class="pl${p.id===myId?' me':''}${p.online?'':' off'}" data-pid="${esc(p.id)}"><span class="dot" style="background:${okCol(p.color)}"></span><span class="nm">${esc(p.name)}${p.id===myId?'<small>あなた</small>':''}${S.players[0].id===p.id?'<small>ホスト</small>':''}${p.online?'':'<small>オフライン（10分で退出）</small>'}</span><span><b>${Math.round(p.id in shown?shown[p.id]:(+p.chips||0)).toLocaleString()}</b>${+p.debt?`<span class="debt">-${(+p.debt).toLocaleString()}</span>`:''}${tot[p.id]?`<span class="bt">賭け ${tot[p.id]}</span>`:''}</span></div>`).join('');
  $('chips').innerHTML=CHIPS.map(([v,c])=>`<button class="chip${v===chip?' on':''}${v>=1000?' sm':''}" data-v="${v}" style="background:${c}">${v>=10000?'1万':v}</button>`).join('')+`<button class="chip all${chip==='all'?' on':''}" data-v="all" aria-label="オールベット">ALL</button>`;
  const debt=me?(+me.debt||0):0,isAll=chip==='all';
  $('borrowB').textContent=isAll?'借りる':`${chip.toLocaleString()} 借りる`;$('borrowB').disabled=!me||spinning||isAll;
@@ -455,8 +468,7 @@ function render(){
  $('hist').innerHTML=S.hist.length?S.hist.map(n=>`<span style="background:${colOf(+n)}">${+n}</span>`).join(''):'<p class="empty">まだ回していません。</p>';
  const mine=me?S.bets.filter(x=>x.p===myId).length:0;
  $('undo').disabled=$('clear').disabled=spinning||!mine;$('repeat').disabled=spinning||!(S.last[myId]&&S.last[myId].length);
- $('spin').hidden=!isHost;$('spin').disabled=spinning;$('waitTxt').hidden=isHost;$('reset').hidden=!isHost;$('reset').disabled=spinning;
- $('waitTxt').textContent=spinning?'ボールが回っています…':'ボールはホストが投げます。チップを置いて待っていてください。';
+ $('reset').hidden=!isHost;$('reset').disabled=spinning;uiTick();
 }
 function showResult(r,withSound){
  const n=+r.n,kind=n===0?'ゼロ':(RED.has(n)?'赤':'黒')+'・'+(n%2?'奇数':'偶数');
@@ -489,7 +501,15 @@ $('repayB').onclick=()=>{sfx('remove');send(chip==='all'?{t:'repay',all:true}:{t
 $('undo').onclick=()=>{sfx('remove');send({t:'undo'});say('1つ戻しました')};
 $('clear').onclick=()=>{sfx('sweep',S.bets.filter(x=>x.p===myId).length);send({t:'clear'});say('自分のベットを全部戻しました')};
 $('repeat').onclick=()=>{sfx('chip');send({t:'repeat'});say('前回と同じベットを置きました（チップが足りない分は置かれません）')};
-$('spin').onclick=hostThrow;
+let clockOff=0,lastSec=-1;
+function uiTick(){
+ if(!S)return;const box=$('timerBox');
+ if(S.phase==='spin'){box.className='timer rolling';$('timerL').textContent='ボールが回っています…';$('timerN').textContent='';$('timerBar').style.width='0%';lastSec=-1;return}
+ const rem=Math.max(0,(+S.nextAt||0)-(Date.now()+clockOff)),sec=Math.ceil(rem/1000);
+ box.className='timer'+(sec<=5?' urgent':'');$('timerL').textContent=sec<=5?'まもなくボールを投げます！':'次のボールまで';
+ $('timerN').textContent=sec;$('timerBar').style.width=Math.min(100,rem/ROUND*100)+'%';
+ if(sec!==lastSec){if(sec<=5&&sec>0&&lastSec!==-1)sfx('beep',sec);lastSec=sec}}
+setInterval(uiTick,200);
 let armed=0;
 $('reset').onclick=()=>{if(!isHost||S.phase!=='bet')return;
  if(Date.now()-armed>3000){armed=Date.now();$('reset').textContent='もう一度押すと確定します';setTimeout(()=>{$('reset').textContent='全員のチップを1000・借金0に戻す（ホスト）'},3000);return}
