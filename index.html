@@ -262,7 +262,8 @@ button.gcard:hover:not(:disabled){transform:translateY(-3px);border-color:var(--
 .cchand{min-height:56px;font:900 clamp(26px,4vw,38px)/1.2 "Zen Kaku Gothic New",sans-serif;text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.4)}
 .cchand small{display:block;font-size:15px;font-weight:700;color:var(--mute);text-shadow:none}
 .cchand.good{color:#ffd75a}.cchand.bad{color:#ff8a8a}.cchand.pop{animation:pop 1.6s cubic-bezier(.2,1.4,.4,1) forwards}
-.cccount{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(90px,16vw,160px)/1 Oswald,sans-serif;color:#ffd75a;text-shadow:0 0 30px rgba(255,200,60,.8),0 6px 0 #8a6516;pointer-events:none;z-index:3}
+.cccount[hidden]{display:none}
+.cccount{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(7,42,28,.55),rgba(7,42,28,.15) 60%,transparent 72%);display:grid;place-items:center;font:700 clamp(90px,16vw,160px)/1 Oswald,sans-serif;color:#ffd75a;text-shadow:0 0 30px rgba(255,200,60,.8),0 6px 0 #8a6516;pointer-events:none;z-index:3}
 .ccpanel{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:14px}
 .ccseats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .seat{border:2px solid transparent;background:rgba(255,255,255,.06);border-radius:14px;padding:10px 12px;display:grid;gap:4px;min-height:112px;align-content:start}
@@ -280,6 +281,8 @@ button.gcard:hover:not(:disabled){transform:translateY(-3px);border-color:var(--
 .ccctl .bet{display:flex;align-items:baseline;gap:10px}.ccctl .bet b{font:700 30px Oswald,sans-serif;color:var(--gold)}
 .ccchips{display:flex;flex-wrap:wrap;gap:8px}.ccchips button{min-width:64px}
 .ccbig{min-height:64px;font-size:22px}
+.ccloan{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(0,0,0,.2);border-radius:12px;padding:8px 10px}.ccloan span{display:grid;margin-right:6px;font-size:14px}.ccloan small{font-size:11px;color:var(--mute)}.ccloan b{font:700 18px Oswald,sans-serif}
+.ccdbg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px dashed #b08a4a;border-radius:12px;padding:8px 10px}.ccdbg span{font-size:12px;color:var(--gold)}
 .ccnote{margin:0;font-size:14px;color:var(--mute)}
 @media(max-width:820px){.ccmain{grid-template-columns:minmax(0,1fr)}}
 .overlay{position:fixed;inset:0;background:rgba(3,20,13,.82);display:grid;place-items:center;z-index:20;padding:16px}
@@ -381,9 +384,8 @@ button.gcard:hover:not(:disabled){transform:translateY(-3px);border-color:var(--
     <div class="band tbar"><button id="ccLeave" class="back">← 卓を離れる</button><b id="ccTitle">チンチロ</b><span id="ccAt"></span></div>
     <div class="band ccmain">
       <div class="ccstage">
-        <div class="bowl"><div class="bowlin" id="bowlIn"></div></div>
+        <div class="bowl"><div class="bowlin" id="bowlIn"></div><div id="ccCount" class="cccount" hidden></div></div>
         <div id="ccHand" class="cchand" aria-live="polite"></div>
-        <div id="ccCount" class="cccount" hidden></div>
       </div>
       <div class="ccpanel">
         <div id="ccSeats" class="ccseats"></div>
@@ -438,11 +440,11 @@ button.gcard:hover:not(:disabled){transform:translateY(-3px);border-color:var(--
         <tr><td>赤黒・偶奇・1-18 / 19-36</td><td>1倍（2倍戻し）</td></tr></table>
         <p class="note2">0が出たときは、外側の賭け（赤黒・偶奇など）は負けです。</p></section>
       <section><h3>借金</h3><ul>
-        <li>ルーレットのテーブルで、選んだチップの額だけ「借りる」ことができます。</li>
+        <li>ルーレットやチンチロの卓で「借りる」ことができます。ただし、手持ちチップを<b>使い切ってから</b>（0のとき）しか借りられません。</li>
         <li>借金は合計 <b>10,000</b> までです。</li>
         <li>「返す」で手持ちチップから返済できます。</li></ul></section>
       <section><h3>借金返済部屋（人数制限なし）</h3><ul>
-        <li>入れるのは、借金がある人か、チップが1,000未満の人です。</li>
+        <li>入れるのは、手持ちチップが<b>1,000未満</b>の人です。</li>
         <li>画面をタップすると鉱石が1〜5個出て、ポイントになります。</li>
         <li>ポイントはまず借金の返済に使われ、完済後は手持ちチップが <b>1,000</b> になるまで増やせます。</li></ul>
         <table><tr><th>鉱石</th><th>ポイント</th><th>確率</th></tr>
@@ -452,11 +454,13 @@ button.gcard:hover:not(:disabled){transform:translateY(-3px);border-color:var(--
         <li>卓の一覧から座ります。「@2」はあと2人座れるという意味です。全員が「準備完了」を押すと3秒後に始まります（2人以上）。</li>
         <li>1人が<b>親</b>、ほかは<b>子</b>です。子は始まる前に賭け金を決めます。親はラウンドごとに次の人へ交代します。</li>
         <li>サイコロ3つを振り、役が出るまで最大<b>3回</b>振れます。3回とも役なしなら「目なし」です。12秒たつと自動で振ります。</li>
-        <li>親が先に振ります。親がピンゾロ・ゾロ目・シゴロ・6の目なら子の負け、ヒフミ・1の目・目なしなら子の勝ちで、その場で決着します。</li>
-        <li>親が2〜5の目なら、子が順番に振って親の目と比べます。大きいほうが勝ち、同じなら引き分けです。</li></ul>
+        <li>親が先に振り、そのあと子が順番に振ります。親の目がなんであっても、子は全員振れます。</li>
+        <li>子それぞれが親と役の強さを比べます。強いほうが勝ち、同じ強さなら引き分けです。</li>
+        <li>強さの順：ピンゾロ ＞ ゾロ目 ＞ シゴロ ＞ 6の目〜1の目 ＞ 目なし ＞ ヒフミ</li>
+        <li>勝った人の役の倍率で払います（例：シゴロで勝てば2倍）。負けた人がヒフミなら、少なくとも2倍払いです。</li></ul>
         <table><tr><th>役（強い順）</th><th>出目</th><th>支払い</th></tr>
         <tr><td>ピンゾロ</td><td>1・1・1</td><td>5倍</td></tr><tr><td>ゾロ目</td><td>2・2・2〜6・6・6</td><td>3倍</td></tr><tr><td>シゴロ</td><td>4・5・6</td><td>2倍</td></tr>
-        <tr><td>通常の目</td><td>2つ同じ＋1つ（残りの1つが目）</td><td>1倍</td></tr><tr><td>目なし</td><td>3回とも役なし</td><td>1倍負け</td></tr><tr><td>ヒフミ</td><td>1・2・3</td><td>2倍負け</td></tr></table>
+        <tr><td>通常の目</td><td>2つ同じ＋1つ（残りの1つが目）</td><td>1倍</td></tr><tr><td>目なし</td><td>3回とも役なし</td><td>（通常の目より弱い）</td></tr><tr><td>ヒフミ</td><td>1・2・3</td><td>一番弱い・負けると2倍払い</td></tr></table>
         <p class="note2">支払いは賭け金×倍率です。払う人の手持ちチップが足りないときは、手持ち分までの支払いになります。</p></section>
       <section><h3>その他</h3><ul>
         <li>通信が切れてオフラインになった人は、<b>10分</b> たつと自動で退出になります。10分以内に同じ端末で入り直せば、チップも借金もそのままです。</li>
@@ -471,7 +475,7 @@ button.gcard:hover:not(:disabled){transform:translateY(-3px);border-color:var(--
 const ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const COLORS=['#4fc3f7','#ff8a65','#ba68c8','#fff176','#81c784','#f06292','#90a4ae','#ffb74d','#4dd0e1','#e57373','#9575cd','#dce775','#4db6ac','#ff80ab','#a1887f','#64b5f6'];
-const CHIPS=[[10,'#3b6fd8'],[50,'#d8433b'],[100,'#1f1f1f'],[500,'#8e3bd8'],[1000,'#b07a12'],[5000,'#d6336c'],[10000,'#0c8f84']];
+const CHIPS=[[1,'#e9e4d8','#2a2a2a'],[5,'#e07b1a'],[10,'#3b6fd8'],[50,'#d8433b'],[100,'#1f1f1f'],[500,'#8e3bd8'],[1000,'#b07a12'],[5000,'#d6336c'],[10000,'#0c8f84']];
 const LABEL={red:'赤',black:'黒',odd:'奇数',even:'偶数',low:'1-18',high:'19-36',d1:'1st 12',d2:'2nd 12',d3:'3rd 12',c1:'列(1,4,7…)',c2:'列(2,5,8…)',c3:'列(3,6,9…)'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -684,15 +688,15 @@ function act(pid,m){const p=P(pid);if(!p)return;
  if(String(m.t).startsWith('cc')){const r=ccAct(p,m);if(r===1)broadcast();return typeof r==='string'?r:undefined}
  if(m.t==='go'&&m.to==='chinchiro'){const e=ccJoin(p,m.room);if(e)return e;broadcast();return}
  if(m.t==='go'){const to=m.to;if(!LIMITS[to]&&to!=='menu')return;if(p.where===to)return;
-  if(p.where==='chinchiro')ccLeave(p);
+  if(p.where==='chinchiro'){const cr=ccRoom(p.room);if(cr&&(cr.phase==='play'||cr.phase==='result'))return 'ゲーム中は卓を離れられません';ccLeave(p)}
   if(to!=='menu'&&S.players.filter(x=>x.where===to).length>=LIMITS[to])return TNAME[to]+'は満席です（最大'+LIMITS[to]+'人）';
-  if(to==='cave'&&!((p.debt||0)>0||p.chips<MINECAP))return '借金返済部屋に入れるのは、借金がある人かチップが1,000未満の人だけです';
+  if(to==='cave'&&!(p.chips<MINECAP))return '借金返済部屋に入れるのは、手持ちチップが1,000未満の人だけです';
   if(p.where==='roulette'&&S.phase==='bet')S.bets=S.bets.filter(x=>{if(x.p===pid){p.chips+=x.a;return false}return true});
   if(to==='roulette'&&S.phase==='bet'&&!S.players.some(x=>x.where==='roulette'))S.nextAt=Date.now()+ROUND;
   p.where=to;broadcast();return}
  if(S.phase!=='bet'||p.where!=='roulette')return;
  if(m.t==='bet'){const a=m.all?p.chips:+m.a;if(!KEYS.has(m.k)||!(a>0)||(!m.all&&!CHIPV.includes(a))||p.chips<a)return;p.chips-=a;S.bets.push({p:pid,k:m.k,a})}
- else if(m.t==='borrow'){const a=+m.a;if(!CHIPV.includes(a)||(p.debt||0)+a>DEBTCAP)return;p.chips+=a;p.debt=(p.debt||0)+a}
+ else if(m.t==='borrow'){const a=+m.a;if(!CHIPV.includes(a)||(p.debt||0)+a>DEBTCAP||p.chips>0)return;p.chips+=a;p.debt=(p.debt||0)+a}
  else if(m.t==='repay'){const a=Math.min(m.all?p.chips:+m.a,p.debt||0,p.chips);if(!(a>0)||(!m.all&&!CHIPV.includes(+m.a)))return;p.chips-=a;p.debt-=a}
  else if(m.t==='undo'){for(let i=S.bets.length-1;i>=0;i--)if(S.bets[i].p===pid){p.chips+=S.bets[i].a;S.bets.splice(i,1);break}}
  else if(m.t==='clear'){S.bets=S.bets.filter(x=>{if(x.p===pid){p.chips+=x.a;return false}return true})}
@@ -764,11 +768,11 @@ function render(){
  if(!S)return;const me=P(myId),spinning=S.phase==='spin';
  const tot={};S.bets.forEach(x=>tot[x.p]=(tot[x.p]||0)+x.a);
  $('players').innerHTML=S.players.filter(p=>p.where==='roulette').map(p=>`<div class="pl${p.id===myId?' me':''}${p.online?'':' off'}" data-pid="${esc(p.id)}"><span class="dot" style="background:${okCol(p.color)}"></span><span class="nm">${esc(p.name)}${p.id===myId?'<small>あなた</small>':''}${S.players[0].id===p.id?'<small>ホスト</small>':''}${p.online?'':'<small>オフライン（10分で退出）</small>'}</span><span><b>${Math.round(p.id in shown?shown[p.id]:(+p.chips||0)).toLocaleString()}</b>${+p.debt?`<span class="debt">-${(+p.debt).toLocaleString()}</span>`:''}${tot[p.id]?`<span class="bt">賭け ${tot[p.id]}</span>`:''}</span></div>`).join('');
- $('chips').innerHTML=CHIPS.map(([v,c])=>`<button class="chip${v===chip?' on':''}${v>=1000?' sm':''}" data-v="${v}" style="background:${c}">${v>=10000?'1万':v}</button>`).join('')+`<button class="chip all${chip==='all'?' on':''}" data-v="all" aria-label="オールベット">ALL</button>`;
+ $('chips').innerHTML=CHIPS.map(([v,c,tc])=>`<button class="chip${v===chip?' on':''}${v>=1000?' sm':''}" data-v="${v}" style="background:${c}${tc?';color:'+tc:''}">${v>=10000?'1万':v}</button>`).join('')+`<button class="chip all${chip==='all'?' on':''}" data-v="all" aria-label="オールベット">ALL</button>`;
  const debt=me?(+me.debt||0):0,isAll=chip==='all';
- $('borrowB').textContent=isAll?'借りる':`${chip.toLocaleString()} 借りる`;$('borrowB').disabled=!me||spinning||isAll||debt+(+chip||0)>DEBTCAP;renderMenu();
+ $('borrowB').textContent=isAll?'借りる':`${chip.toLocaleString()} 借りる`;$('borrowB').disabled=!me||spinning||isAll||debt+(+chip||0)>DEBTCAP||(+me.chips||0)>0;$('borrowB').title=(me&&me.chips>0)?'チップを使い切ってから借りられます':'';renderMenu();
  $('repayB').textContent=isAll?'返せるだけ返す':`${chip.toLocaleString()} 返す`;$('repayB').disabled=!me||spinning||!debt||!me.chips;
- $('loanTxt').innerHTML=debt?`借金 <span class="debt" style="margin:0">-${debt.toLocaleString()}</span>`:'借金なし';
+ $('loanTxt').innerHTML=(debt?`借金 <span class="debt" style="margin:0">-${debt.toLocaleString()}</span>`:'借金なし')+((+me.chips||0)>0?'<br><small style="color:var(--mute)">借りるのはチップを使い切ってから</small>':'');
  const by={};S.bets.forEach(x=>{const p=P(x.p);if(!p)return;(by[x.k]=by[x.k]||{t:0,ps:[]}).t+=x.a;const c=okCol(p.color);if(!by[x.k].ps.includes(c))by[x.k].ps.push(c)});
  document.querySelectorAll('#board [data-k]').forEach(c=>{const d=by[c.dataset.k];if(c.classList.contains('cn'))c.classList.toggle('has',!!d);c.querySelector(':scope>.stk').innerHTML=d?d.ps.slice(0,4).map(col=>`<i style="background:${col}"></i>`).join('')+`<em>${d.t}</em>`:''});
  const rows=S.players.map(p=>{const m={};S.bets.filter(x=>x.p===p.id).forEach(x=>m[x.k]=(m[x.k]||0)+x.a);const ks=Object.keys(m);if(!ks.length)return'';
@@ -799,7 +803,7 @@ function place(k){
  if(S.phase!=='bet'){sfx('err');say('ボールが回っている間はベットできません');return}
  if(chip==='all'){if(me.chips<=0){sfx('err');say('チップがありません。「借りる」で借金できます');return}
   sfx('allin');send({t:'bet',k,all:true});say(`オールベット！ ${lab(k)} に ${me.chips.toLocaleString()}`);return}
- if(me.chips<chip){sfx('err');say(`チップが足りません（残り${me.chips.toLocaleString()}）。「借りる」で借金できます`);return}
+ if(me.chips<chip){sfx('err');say(me.chips>0?`チップが足りません（残り${me.chips.toLocaleString()}）。もっと小さいチップを選ぶか、「ALL」で残りを全部賭けられます`:'チップがありません。「借りる」で借金するか、借金返済部屋でチップを増やせます');return}
  sfx('chip');send({t:'bet',k,a:chip});say(`${lab(k)} に ${chip.toLocaleString()}`)}
 const hl=(e,on)=>{const c=e.target.closest('.cn');if(!c)return;c.dataset.k.slice(1).split('-').forEach(n=>document.querySelector(`.cell[data-k="n${n}"]`).classList.toggle('hl',on))};
 ['mouseover','focusin'].forEach(ev=>$('board').addEventListener(ev,e=>hl(e,true)));
@@ -937,8 +941,8 @@ function caveSync(){const me=P(myId);if(!me)return;const want=me.where||'menu';
 function renderMenu(){
  const me=P(myId);if(!me)return;const cnt=t=>S.players.filter(p=>p.where===t).length,debt=+me.debt||0;
  $('cntR').textContent=`${cnt('roulette')}/${LIMITS.roulette}人`;$('cntC').textContent=`${cnt('cave')}人（人数制限なし）`;
- const cv=document.querySelector('.gcard.cavec');cv.disabled=!(debt>0||(+me.chips||0)<MINECAP);
- $('caveDesc').textContent=debt?`洞窟で鉱石を掘って借金を返す（あなたの借金 -${debt.toLocaleString()}）`:(+me.chips||0)<MINECAP?'洞窟で鉱石を掘ってチップを1,000まで増やせます':'借金がある人か、チップが1,000未満の人だけ入れます';
+ const cv=document.querySelector('.gcard.cavec');cv.disabled=!((+me.chips||0)<MINECAP);
+ $('caveDesc').textContent=(+me.chips||0)>=MINECAP?'手持ちチップが1,000未満の人だけ入れます':debt?`洞窟で鉱石を掘って借金を返す（あなたの借金 -${debt.toLocaleString()}）`:'洞窟で鉱石を掘ってチップを1,000まで増やせます';
  document.querySelector('.gcard.roul').disabled=cnt('roulette')>=LIMITS.roulette&&me.where!=='roulette';
  $('mStat').innerHTML=`<span>${esc(me.name)} さん</span><span>チップ <b>${(+me.chips||0).toLocaleString()}</b></span>${debt?`<span>借金 <b class="minus">-${debt.toLocaleString()}</b></span>`:''}`;
  const PLACES=[['roulette','ルーレット'],['chinchiro','チンチロ'],['cave','借金返済部屋'],['menu','カジノ画面（待機中）']];
@@ -1024,6 +1028,7 @@ function ccEnsure(){const rs=ccState().rooms;if(!rs.some(r=>r.members.length<CCM
 function ccJoin(p,rid){ccEnsure();const rs=ccState().rooms;let r;
  if(rid==='auto'){const open=rs.filter(x=>x.members.length<CCMAX).sort((a,b)=>b.members.length-a.members.length);r=open[0]}else r=ccRoom(+rid);
  if(!r)return 'その卓は見つかりませんでした';if(r.members.length>=CCMAX)return 'その卓は満席です（@0）';
+ {const cr=ccRoom(p.room);if(cr&&cr!==r&&(cr.phase==='play'||cr.phase==='result'))return 'ゲーム中は卓を離れられません'}
  if(p.where==='roulette'&&S.phase==='bet')S.bets=S.bets.filter(x=>{if(x.p===p.id){p.chips+=x.a;return false}return true});
  ccLeave(p);r.members.push(p.id);p.room=r.id;p.where='chinchiro';if(r.phase==='count')r.phase='wait';
  if(!r.dealer)r.dealer=p.id;if(!(r.bets[p.id]>0))r.bets[p.id]=Math.min(100,Math.max(0,p.chips));ccEnsure()}
@@ -1035,15 +1040,19 @@ function ccLeave(p){const r=ccRoom(p.room);p.room=null;if(!r)return;const id=p.i
 function ccAct(p,m){const r=ccRoom(p.room);if(!r)return;const now=Date.now();
  if(m.t==='ccbet'){if(r.phase!=='wait'&&r.phase!=='count')return;if(r.ready[p.id])return;r.bets[p.id]=Math.max(0,Math.min(p.chips,Math.floor(+m.a||0)));return 1}
  if(m.t==='ccready'){if(r.phase!=='wait'&&r.phase!=='count')return;
-  if(m.on&&p.id!==r.dealer){const b=r.bets[p.id]||0;if(b<10)return '賭け金を10以上にしてください';if(b>p.chips)return '賭け金が手持ちチップより多いです'}
+  if(m.on&&p.id!==r.dealer){const b=r.bets[p.id]||0;if(b<1)return '賭け金を1以上にしてください';if(b>p.chips)return '賭け金が手持ちチップより多いです'}
   if(m.on)r.ready[p.id]=1;else delete r.ready[p.id];
   const all=r.members.length>=2&&r.members.every(x=>r.ready[x]);
   if(all&&r.phase==='wait'){r.phase='count';r.startAt=now+3000;r.msg=''}else if(!all&&r.phase==='count')r.phase='wait';return 1}
+ if(m.t==='cccpu'){if(r.phase!=='wait'&&r.phase!=='count')return;return m.add?cpuAdd(r):cpuRemove(r)}
+ if(m.t==='ccborrow'||m.t==='ccrepay'){if(r.phase!=='wait'&&r.phase!=='count')return 'ゲーム中は借金できません';
+  if(m.t==='ccborrow'){const a=+m.a;if(!CHIPV.includes(a))return;if(p.chips>0)return 'チップを使い切ってから借りられます';if((p.debt||0)+a>DEBTCAP)return '借金は合計10,000までです';p.chips+=a;p.debt=(p.debt||0)+a;return 1}
+  const a=Math.min(p.chips,p.debt||0);if(!(a>0))return;p.chips-=a;p.debt-=a;return 1}
  if(m.t==='ccroll'){if(r.phase!=='play'||r.order[r.cur]!==p.id||now<r.waitUntil)return;ccRoll(r);return 1}}
 function ccStart(r){const now=Date.now();
  if(!(r.members.length>=2&&r.members.every(x=>r.ready[x]))){r.phase='wait';return}
  if(!r.members.includes(r.dealer))r.dealer=r.members[0];
- for(const id of r.members){if(id===r.dealer)continue;const p=P(id);if(!p||!(Math.min(r.bets[id]||0,p.chips)>=10)){r.phase='wait';delete r.ready[id];r.msg=(p?p.name:'だれか')+'さんの賭け金が足りないので開始できませんでした';return}r.bets[id]=Math.min(r.bets[id],p.chips)}
+ for(const id of r.members){if(id===r.dealer)continue;const p=P(id);if(!p||!(Math.min(r.bets[id]||0,p.chips)>=1)){r.phase='wait';delete r.ready[id];r.msg=(p?p.name:'だれか')+'さんの賭け金が足りないので開始できませんでした';return}r.bets[id]=Math.min(r.bets[id],p.chips)}
  r.order=[r.dealer,...r.members.filter(x=>x!==r.dealer)];r.cur=0;r.tries=0;r.hands={};r.lastRoll=null;r.result=null;r.msg='';
  r.phase='play';r.waitUntil=now+800;r.deadline=r.waitUntil+AUTO}
 const decisive=h=>['pinzoro','zoro','shigoro','hifumi','menashi'].includes(h.k)||(h.k==='point'&&(h.pt===6||h.pt===1));
@@ -1051,13 +1060,16 @@ function ccRoll(r){const now=Date.now(),pid=r.order[r.cur];if(!pid)return;
  const dice=[0,0,0].map(()=>1+Math.floor(rnd()*6));r.tries++;let h=ccHand(dice),fin=h.k!=='none'||r.tries>=3;
  if(h.k==='none'&&fin)h={k:'menashi',name:'目なし'};
  r.lastRoll={seq:++r.rseq,pid,dice,k:h.k,name:h.name,tries:r.tries,fin};r.hands[pid]=Object.assign({dice,tries:r.tries,fin:fin?1:0},h);
- r.waitUntil=now+1600;r.deadline=r.waitUntil+AUTO;
- if(fin){if(pid===r.dealer&&decisive(h))ccSettle(r);else ccNext(r)}}
+ r.waitUntil=now+2800;r.deadline=r.waitUntil+AUTO;
+ if(fin)ccNext(r)}
 function ccNext(r){r.cur++;r.tries=0;while(r.cur<r.order.length&&r.hands[r.order[r.cur]]&&r.hands[r.order[r.cur]].fin)r.cur++;if(r.cur>=r.order.length)ccSettle(r)}
-function ccOutcome(dh,ch){
- if(decisive(dh)){return{pinzoro:-5,zoro:-3,shigoro:-2,hifumi:2,menashi:1}[dh.k]??(dh.pt===6?-1:1)}
- if(!ch)return 0;if(ch.k==='pinzoro')return 5;if(ch.k==='zoro')return 3;if(ch.k==='shigoro')return 2;if(ch.k==='hifumi')return -2;if(ch.k==='menashi')return -1;
- if(ch.k==='point')return ch.pt>dh.pt?1:ch.pt<dh.pt?-1:0;return 0}
+/* 役の強さ：ピンゾロ＞ゾロ目＞シゴロ＞6〜1の目＞目なし＞ヒフミ */
+const ccRank=h=>!h?0:h.k==='pinzoro'?100:h.k==='zoro'?90+(h.dice?h.dice[0]:0):h.k==='shigoro'?80:h.k==='point'?h.pt:h.k==='hifumi'?-1:0;
+const ccMult=h=>h?({pinzoro:5,zoro:3,shigoro:2}[h.k]||1):1;
+function ccOutcome(dh,ch){ /* +なら子の勝ち（親が払う）、-なら子の負け */
+ const a=ccRank(ch),b=ccRank(dh);if(a===b)return 0;
+ if(a>b)return Math.max(ccMult(ch),dh&&dh.k==='hifumi'?2:1);
+ return -Math.max(ccMult(dh),ch&&ch.k==='hifumi'?2:1)}
 function ccSettle(r){const d=P(r.dealer),dh=r.hands[r.dealer],net={},out={};net[r.dealer]=0;
  r.order.forEach(id=>{if(id===r.dealer)return;const c=P(id);if(!c||!d)return;const m=ccOutcome(dh,r.hands[id]),bet=r.bets[id]||0;out[id]=m;net[id]=net[id]||0;
   if(m>0){const a=Math.min(m*bet,d.chips);d.chips-=a;c.chips+=a;net[id]+=a;net[r.dealer]-=a}
@@ -1065,34 +1077,66 @@ function ccSettle(r){const d=P(r.dealer),dh=r.hands[r.dealer],net={},out={};net[
  r.result={seq:r.rseq,net,out,dealer:r.dealer};r.phase='result';r.resultUntil=Date.now()+1700+4500}
 function ccReset(r){r.phase='wait';r.ready={};const i=r.members.indexOf(r.dealer);r.dealer=r.members.length?r.members[(i+1)%r.members.length]:null;
  r.members.forEach(id=>{const p=P(id);if(p&&r.bets[id]>p.chips)r.bets[id]=p.chips})}
+/* ===== デバッグ用CPU（あとで消すときは CPU_DEBUG を false にするか、このブロックを削除） ===== */
+const CPU_DEBUG=true;let cpuN=0;
+function cpuAdd(r){if(!CPU_DEBUG||r.members.length>=CCMAX||S.players.length>=ROOMMAX)return 'これ以上CPUを追加できません';
+ const id='cpu-'+(++cpuN)+'-'+Math.floor(rnd()*1e6),used=S.players.map(x=>x.color);
+ const p={id,name:'CPU'+cpuN,chips:1000,debt:0,where:'menu',online:true,cpu:true,color:COLORS.find(c=>!used.includes(c))||'#cccccc'};
+ S.players.push(p);ccJoin(p,r.id);r.bets[id]=100;return 1}
+function cpuRemove(r){const id=[...r.members].reverse().find(x=>{const p=P(x);return p&&p.cpu});if(!id)return 'CPUがいません';
+ const p=P(id);ccLeave(p);S.players=S.players.filter(x=>x.id!==id);return 1}
+function cpuTick(r,now){if(!CPU_DEBUG)return false;let ch=false;
+ r.members.forEach(id=>{const p=P(id);if(!p||!p.cpu)return;if(p.chips<10)p.chips=1000;
+  if((r.phase==='wait')&&!r.ready[id]){if(id!==r.dealer)r.bets[id]=Math.min(p.chips,100);r.ready[id]=1;ch=true;
+   if(r.members.length>=2&&r.members.every(x=>r.ready[x])){r.phase='count';r.startAt=now+3000}}});
+ if(r.phase==='play'){const t=P(r.order[r.cur]);if(t&&t.cpu&&now>=r.waitUntil+900){ccRoll(r);ch=true}}
+ return ch}
 function ccTick(now){if(!S.cc)return false;let ch=false;
- S.cc.rooms.forEach(r=>{if(r.phase==='count'&&now>=r.startAt){ccStart(r);ch=true}
+ S.cc.rooms.forEach(r=>{if(cpuTick(r,now))ch=true;if(r.phase==='count'&&now>=r.startAt){ccStart(r);ch=true}
   else if(r.phase==='play'&&now>=r.deadline&&now>=r.waitUntil){ccRoll(r);ch=true}
   else if(r.phase==='result'&&now>=r.resultUntil){ccReset(r);ch=true}});return ch}
 /* --- 画面 --- */
 const PIPS={1:[[50,50]],2:[[27,27],[73,73]],3:[[25,25],[50,50],[75,75]],4:[[27,27],[73,27],[27,73],[73,73]],5:[[27,27],[73,27],[50,50],[27,73],[73,73]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]};
 const dieSVG=v=>`<svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="18" fill="#fffdf7" stroke="#c9c2b4" stroke-width="3"/>${(PIPS[v]||[]).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${v===1?15:9}" fill="${v===1?'#d22':'#222'}"/>`).join('')}</svg>`;
-let ccSeenRoll=-1,ccSeenRes=-1,ccSeenRoom=null,ccAnimEnd=0,ccDice=[],ccLastSec=-1;
+let ccRevealed=-1,ccResShown=-1,ccSeenRoll=-1,ccSeenRes=-1,ccSeenRoom=null,ccAnimEnd=0,ccDice=[],ccLastSec=-1;
 const bowlIn=$('bowlIn');
 function ccMyRoom(){const me=P(myId);return me&&S.cc?S.cc.rooms.find(r=>r.id===me.room):null}
-function ccPlaceDice(vals,anim){
+const ccIsYaku=k=>!!k&&k!=='none'&&k!=='menashi';
+function ccRowPos(vals,W,ds){const R=W/2,gap=ds*1.18,order=vals.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]),pos=[];
+ order.forEach(([v,i],j)=>{pos[i]={x:R-ds/2+(j-1)*gap,y:R-ds/2,a:0}});return pos}
+function ccPlaceDice(vals,anim,done,line){done=done||(()=>{});
  if(ccDice.length!==3){bowlIn.innerHTML='';ccDice=[0,1,2].map(()=>{const e=document.createElement('div');e.className='die';bowlIn.appendChild(e);return{e,x:50,y:50,a:0}})}
- const W=bowlIn.clientWidth||300,R=W/2,ds=W*.16;
- const fin=vals.map((v,i)=>{const a=i*2.1+rnd()*.8,rr=R*(.12+rnd()*.22);return{x:R+Math.cos(a)*rr-ds/2,y:R+Math.sin(a)*rr-ds/2,a:(rnd()-.5)*60}});
- if(!anim||matchMedia('(prefers-reduced-motion: reduce)').matches){ccDice.forEach((d,i)=>{d.e.innerHTML=dieSVG(vals[i]);d.e.style.transform=`translate(${fin[i].x}px,${fin[i].y}px) rotate(${fin[i].a}deg)`});return}
- const st=ccDice.map((d,i)=>({x:R-ds/2+(rnd()-.5)*R*.3,y:R*.15,vx:(rnd()-.5)*W*.05,vy:W*.02+rnd()*W*.02,a:rnd()*360,va:(rnd()-.5)*40}));
- const t0=performance.now(),dur=1150;let lastFace=0,lastClink=0;ccAnimEnd=t0+dur;sfx('clink',1);
- const step=t=>{const u=Math.min(1,(t-t0)/dur);
-  ccDice.forEach((d,i)=>{const s=st[i];
-   if(u<.82){s.x+=s.vx;s.y+=s.vy;s.a+=s.va;const cx_=s.x+ds/2-R,cy=s.y+ds/2-R,dist=Math.hypot(cx_,cy),lim=R-ds*.75;
-    if(dist>lim){const nx=cx_/dist,ny=cy/dist,dot=s.vx*nx+s.vy*ny;s.vx-=2*dot*nx;s.vy-=2*dot*ny;s.vx*=.82;s.vy*=.82;s.x=R+nx*lim-ds/2;s.y=R+ny*lim-ds/2;if(t-lastClink>55){lastClink=t;sfx('clink',.4+rnd()*.6)}}
-    s.vx*=.985;s.vy*=.985;s.va*=.98;if(t-lastFace>70)d.e.innerHTML=dieSVG(1+Math.floor(rnd()*6))}
-   else{const k=(u-.82)/.18,e=1-Math.pow(1-k,3);if(!s.fx){s.fx=s.x;s.fy=s.y;s.fa=s.a;d.e.innerHTML=dieSVG(vals[i])}
-    s.x=s.fx+(fin[i].x-s.fx)*e;s.y=s.fy+(fin[i].y-s.fy)*e;s.a=s.fa+(fin[i].a-s.fa)*e}
-   d.e.style.transform=`translate(${s.x}px,${s.y}px) rotate(${s.a}deg)`});
-  if(t-lastFace>70)lastFace=t;
-  if(u<1)requestAnimationFrame(step);else{ccDice.forEach((d,i)=>{d.e.innerHTML=dieSVG(vals[i])});sfx('clink',.5)}};
- requestAnimationFrame(step)}
+ const W=bowlIn.clientWidth||300,R=W/2,ds=W*.16,set=(d,x,y,a)=>{d.x=x;d.y=y;d.a=a;d.e.style.transform=`translate(${x}px,${y}px) rotate(${a}deg)`};
+ if(!anim||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const pos=line?ccRowPos(vals,W,ds):vals.map((v,i)=>{const a=i*2.1+rnd()*.8,rr=R*(.12+rnd()*.22);return{x:R+Math.cos(a)*rr-ds/2,y:R+Math.sin(a)*rr-ds/2,a:(rnd()-.5)*60}});
+  ccDice.forEach((d,i)=>{d.e.innerHTML=dieSVG(vals[i]);set(d,pos[i].x,pos[i].y,pos[i].a)});done();return}
+ /* 1) 投げ入れ：摩擦でだんだん遅くなり、その場で自然に止まる */
+ const st=ccDice.map(()=>({x:R-ds/2+(rnd()-.5)*R*.4,y:R*.12,vx:(rnd()-.5)*W*.05,vy:W*.022+rnd()*W*.02,a:rnd()*360,va:(rnd()-.5)*40,face:1+Math.floor(rnd()*6),ft:0,stop:false}));
+ let lastClink=0;const t0=performance.now();let prev=t0;sfx('clink',1);
+ const lim=R-ds*.78;
+ const tumble=t=>{const dt=Math.min(2.5,(t-prev)/16.7);prev=t;const el=t-t0,fr=Math.pow(el<500?.988:el<900?.955:.9,dt);let moving=0;
+  ccDice.forEach((d,i)=>{const s=st[i];if(s.stop){return}
+   s.x+=s.vx*dt;s.y+=s.vy*dt;s.a+=s.va*dt;
+   const cx_=s.x+ds/2-R,cy=s.y+ds/2-R,dist=Math.hypot(cx_,cy);
+   if(dist>lim){const nx=cx_/dist,ny=cy/dist,dot=s.vx*nx+s.vy*ny;if(dot>0){s.vx-=2*dot*nx;s.vy-=2*dot*ny}s.vx*=.8;s.vy*=.8;s.va*=.85;s.x=R+nx*lim-ds/2;s.y=R+ny*lim-ds/2;if(t-lastClink>60){lastClink=t;sfx('clink',Math.min(1,.3+Math.hypot(s.vx,s.vy)/8))}}
+   s.vx*=fr;s.vy*=fr;s.va*=fr;const sp=Math.hypot(s.vx,s.vy);
+   if(t-s.ft>40+ (6-Math.min(6,sp))*25){s.ft=t;s.face=1+Math.floor(rnd()*6)}
+   if((sp<.15&&Math.abs(s.va)<.4&&el>700)||el>1700){s.stop=true}else moving++;
+   d.e.innerHTML=dieSVG(s.face);set(d,s.x,s.y,s.a)});
+  for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){const A=st[i],B=st[j],dx=B.x-A.x,dy=B.y-A.y,dd=Math.hypot(dx,dy)||1,mn=ds*1.02;
+   if(dd<mn){const push=(mn-dd)/2,nx=dx/dd,ny=dy/dd;A.x-=nx*push;A.y-=ny*push;B.x+=nx*push;B.y+=ny*push;
+    const rv=(B.vx-A.vx)*nx+(B.vy-A.vy)*ny;if(rv<0){A.vx+=rv*nx*.9;A.vy+=rv*ny*.9;B.vx-=rv*nx*.9;B.vy-=rv*ny*.9;if(t-lastClink>60){lastClink=t;sfx('clink',.5)}}
+    set(ccDice[i],A.x,A.y,A.a);set(ccDice[j],B.x,B.y,B.a)}}
+  if(moving)requestAnimationFrame(tumble);else settled()};
+ /* 2) 止まったら本当の目に。役があれば、真ん中に横一列に並べる */
+ const settled=()=>{ccDice.forEach((d,i)=>{d.e.innerHTML=dieSVG(vals[i])});sfx('clink',.35);
+  if(!line){setTimeout(done,860);return} /* 役ありの「並べる」時間と同じだけ待つ */
+  const from=ccDice.map(d=>({x:d.x,y:d.y,a:d.a})),to=ccRowPos(vals,W,ds);
+  setTimeout(()=>{const t1=performance.now();
+   const mv=t=>{const u=Math.min(1,(t-t1)/480),e=1-Math.pow(1-u,3);
+    ccDice.forEach((d,i)=>{let a=from[i].a%360;if(a>180)a-=360;if(a<-180)a+=360;set(d,from[i].x+(to[i].x-from[i].x)*e,from[i].y+(to[i].y-from[i].y)*e-Math.sin(u*Math.PI)*ds*.25,a*(1-e))});
+    if(u<1)requestAnimationFrame(mv);else{sfx('clink',.5);done()}};requestAnimationFrame(mv)},380)};
+ requestAnimationFrame(tumble)}
 function ccShowHand(lr,withFx){const p=P(lr.pid),el=$('ccHand'),good=['pinzoro','zoro','shigoro'].includes(lr.k),bad=['hifumi','menashi'].includes(lr.k);
  el.className='cchand'+(good?' good':bad?' bad':'');void el.offsetWidth;el.classList.add('pop');
  el.innerHTML=`${esc(lr.name)}${lr.k==='none'?`<small>${esc(p?p.name:'')}さん ${lr.tries}回目 → もう一度</small>`:`<small>${esc(p?p.name:'')}さん（${lr.tries}回目）</small>`}`;
@@ -1104,44 +1148,58 @@ function ccRender(){
   const st={wait:'準備中',count:'まもなく開始',play:'ゲーム中',result:'結果発表中'}[r.phase]||'';
   return `<div class="ccroom"><h3>卓${+r.id}<span class="at${left?'':' full'}">${left?'@'+left:'満席'}</span></h3><div class="gwho">${names||'<span class="wnone">だれもいません</span>'}</div><span class="st">${st}${r.members.length?`・${r.members.length}/${CCMAX}人`:''}</span><button data-ccjoin="${+r.id}" ${left?'':'disabled'}>この卓に座る</button></div>`}).join('');
  const r=ccMyRoom();if(!r)return;
- if(ccSeenRoom!==r.id){ccSeenRoom=r.id;ccSeenRoll=r.lastRoll?r.lastRoll.seq:-1;ccSeenRes=r.result?r.result.seq:-1;ccDice=[];if(r.lastRoll){ccPlaceDice(r.lastRoll.dice,false);ccShowHand(r.lastRoll,false)}else{ccPlaceDice([1,2,3],false);$('ccHand').innerHTML=''}}
+ if(ccSeenRoom!==r.id){ccSeenRoom=r.id;ccSeenRoll=r.lastRoll?r.lastRoll.seq:-1;ccRevealed=ccSeenRoll;ccSeenRes=ccResShown=r.result?r.result.seq:-1;ccDice=[];if(r.lastRoll){ccPlaceDice(r.lastRoll.dice,false,null,ccIsYaku(r.lastRoll.k));ccShowHand(r.lastRoll,false)}else{ccPlaceDice([1,2,3],false);$('ccHand').innerHTML=''}}
  const left=CCMAX-r.members.length;$('ccTitle').textContent=`チンチロ 卓${+r.id}`;$('ccAt').textContent=left?`@${left}`:'満席';
- const now=Date.now()+clockOff,turn=r.phase==='play'?r.order[r.cur]:null;
- const roleOf=id=>id===(r.phase==='play'||r.phase==='result'?(r.result?r.result.dealer:r.dealer):r.dealer)?'oya':'ko';
- const seats=[...r.members];r.order.forEach(id=>{if(!seats.includes(id)&&(r.phase==='play'||r.phase==='result'))seats.push(id)});
- $('ccSeats').innerHTML=seats.slice(0,6).map(id=>{const p=P(id);if(!p)return'';const h=r.hands[id],oya=roleOf(id)==='oya',inR=r.order.includes(id);
-  const net=r.phase==='result'&&r.result&&id in r.result.net?r.result.net[id]:null;
-  return `<div class="seat${id===myId?' me':''}${turn===id?' turn':''}"><div class="nm"><i class="dot" style="background:${okCol(p.color)}"></i>${esc(p.name)}<span class="role${oya?' oya':''}">${oya?'親':'子'}</span>${id===myId?'<small class="rd">あなた</small>':''}</div>
-   <div class="ln">${oya?'賭けなし（親）':`賭け金 <b>${(r.bets[id]||0).toLocaleString()}</b>`}<span>チップ <b>${(+p.chips||0).toLocaleString()}</b></span></div>
-   <div class="ln">${r.phase==='wait'||r.phase==='count'?(r.ready[id]?'<span class="rd ok">準備完了</span>':'<span class="rd">準備中</span>'):!inR?'<span class="rd">次のラウンドから</span>':h?`<span class="dice">${h.dice.map(dieSVG).join('')}</span><span class="hn${['pinzoro','zoro','shigoro'].includes(h.k)?' good':['hifumi','menashi'].includes(h.k)?' bad':''}">${esc(h.name)}</span>`:turn===id?'<span class="rd ok">サイコロを振る番</span>':r.phase==='result'?'<span class="rd">親の目で決着</span>':'<span class="rd">待ち</span>'}</div>
-   ${net!==null?`<div class="net ${net>0?'plus':net<0?'minus':''}">${net>0?'+':''}${net.toLocaleString()}</div>`:''}</div>`}).join('')+
-  Array.from({length:Math.max(0,CCMAX-seats.length)},()=>'<div class="seat empty">空席</div>').join('');
+ ccSeats(r);const now=Date.now()+clockOff,turn=r.phase==='play'?r.order[r.cur]:null;
  /* 操作 */
  let c='';const isOya=r.dealer===myId;
  if(r.phase==='wait'||r.phase==='count'){const rd=!!r.ready[myId],bet=r.bets[myId]||0;
   c+=isOya?`<p class="ccnote">あなたは今回の<b style="color:#ff8a8a">親</b>です。親は賭けません。子それぞれと勝負します。</p>`:
    `<div class="bet">賭け金 <b>${bet.toLocaleString()}</b><span class="ccnote">手持ち ${(+me.chips||0).toLocaleString()}</span></div>
-    <div class="ccchips">${[10,50,100,500,1000,5000].map(v=>`<button data-ccadd="${v}" ${rd?'disabled':''}>+${v.toLocaleString()}</button>`).join('')}<button data-ccadd="0" ${rd?'disabled':''}>クリア</button></div>`;
+    <div class="ccchips">${[1,5,10,50,100,500,1000,5000].map(v=>`<button data-ccadd="${v}" ${rd?'disabled':''}>+${v.toLocaleString()}</button>`).join('')}<button data-ccadd="0" ${rd?'disabled':''}>クリア</button></div>`;
   c+=`<button class="primary ccbig" data-ccready="${rd?0:1}">${rd?'準備を取り消す':'準備完了'}</button>
    <p class="ccnote">${r.members.length<2?'あと1人以上座ると始められます。':'全員が準備完了すると3秒後に始まります。'}</p>`}
  else if(r.phase==='play'){const tp=P(turn);
   if(turn===myId){const wait=r.waitUntil>now;c+=`<button class="primary ccbig" data-ccroll="1" ${wait?'disabled':''}>サイコロを振る（${r.tries+1}回目）</button><p class="ccnote" id="ccAutoTxt"></p>`}
   else c+=`<p class="ccnote">${esc(tp?tp.name:'')}さんがサイコロを振っています…（${r.tries+1}回目）</p>`}
  else c+=`<p class="ccnote">結果発表中です。まもなく次のラウンドの準備になります（親は次の人に交代）。</p>`;
+ if(CPU_DEBUG&&(r.phase==='wait'||r.phase==='count'))c+=`<div class="ccdbg"><span>デバッグ用</span><button data-cccpu="1" ${r.members.length>=CCMAX?'disabled':''}>CPUを追加</button><button data-cccpu="0" ${r.members.some(id=>(P(id)||{}).cpu)?'':'disabled'}>CPUを外す</button></div>`;
+ if(r.phase==='wait'||r.phase==='count'){const debt=+me.debt||0;
+  c+=`<div class="ccloan"><span>借金 <b class="${debt?'minus':''}">${debt?'-'+debt.toLocaleString():'なし'}</b><small>上限 10,000${me.chips>0?'・チップ0で借りられます':''}</small></span>${[100,1000,5000].map(v=>`<button data-ccborrow="${v}" ${debt+v>DEBTCAP||me.chips>0?'disabled':''}>${v.toLocaleString()} 借りる</button>`).join('')}<button data-ccrepay="1" ${debt&&me.chips>0?'':'disabled'}>返せるだけ返す</button></div>`}
+ $('ccLeave').disabled=r.phase==='play'||r.phase==='result';$('ccLeave').title=$('ccLeave').disabled?'ゲーム中は離れられません':'';
  $('ccCtl').innerHTML=c;$('ccMsg').textContent=r.msg||'';
  /* サイコロと結果 */
- if(r.lastRoll&&r.lastRoll.seq!==ccSeenRoll){ccSeenRoll=r.lastRoll.seq;const lr=r.lastRoll;ccPlaceDice(lr.dice,scene==='chinchiro');$('ccHand').innerHTML='';
-  setTimeout(()=>ccShowHand(lr,scene==='chinchiro'),scene==='chinchiro'?1200:0)}
- if(r.phase==='result'&&r.result&&r.result.seq!==ccSeenRes){ccSeenRes=r.result.seq;const res=r.result;
-  setTimeout(()=>{if(scene!=='chinchiro')return;const d=res.net[myId];if(d===undefined)return;
-   if(d>0){sfx('fanfare',(res.out[myId]||0)>=2||(res.dealer===myId&&d>=200));fxWin(d,(res.out[myId]||0)>=2)}else if(d<0){sfx('ccbad');fxLose(d)}else sfx('ccdraw')},1900)}}
+ if(r.lastRoll&&r.lastRoll.seq!==ccSeenRoll){ccSeenRoll=r.lastRoll.seq;const lr=r.lastRoll,an=scene==='chinchiro';
+  const pp=P(lr.pid);$('ccHand').className='cchand';$('ccHand').innerHTML=`<small>${esc(pp?pp.name:'')}さんが振っています…（${lr.tries}回目）</small>`;
+  ccPlaceDice(lr.dice,an,()=>{ccRevealed=Math.max(ccRevealed,lr.seq);ccShowHand(lr,an);const rr=ccMyRoom();if(rr){ccSeats(rr);ccMaybeResult(rr)}},ccIsYaku(lr.k));ccSeats(r)}
+ ccMaybeResult(r)}
+function ccMaybeResult(r){
+ if(!(r.phase==='result'&&r.result&&r.result.seq!==ccSeenRes))return;if(r.lastRoll&&r.lastRoll.seq>ccRevealed)return;
+ ccSeenRes=r.result.seq;const res=r.result;
+ setTimeout(()=>{ccResShown=res.seq;const rr=ccMyRoom();if(rr)ccSeats(rr);if(scene!=='chinchiro')return;const d=res.net[myId];if(d===undefined)return;
+   if(d>0){sfx('fanfare',(res.out[myId]||0)>=2||(res.dealer===myId&&d>=200));fxWin(d,(res.out[myId]||0)>=2)}else if(d<0){sfx('ccbad');fxLose(d)}else sfx('ccdraw')},500)}
+function ccSeats(r){
+ const anim=!!(r.lastRoll&&r.lastRoll.seq>ccRevealed),turn=anim?r.lastRoll.pid:r.phase==='play'?r.order[r.cur]:null,resOK=!!(r.result&&ccResShown===r.result.seq);
+ const roleOf=id=>id===(r.phase==='play'||r.phase==='result'?(r.result?r.result.dealer:r.dealer):r.dealer)?'oya':'ko';
+ const seats=[...r.members];r.order.forEach(id=>{if(!seats.includes(id)&&(r.phase==='play'||r.phase==='result'))seats.push(id)});
+ $('ccSeats').innerHTML=seats.slice(0,6).map(id=>{const p=P(id);if(!p)return'';const h=r.hands[id],oya=roleOf(id)==='oya',inR=r.order.includes(id);
+  const net=r.phase==='result'&&resOK&&id in r.result.net?r.result.net[id]:null,pre=r.result&&!resOK&&r.result.net[id]?r.result.net[id]:0;
+  return `<div class="seat${id===myId?' me':''}${turn===id?' turn':''}"><div class="nm"><i class="dot" style="background:${okCol(p.color)}"></i>${esc(p.name)}<span class="role${oya?' oya':''}">${oya?'親':'子'}</span>${id===myId?'<small class="rd">あなた</small>':''}${p.cpu?'<small class="rd">CPU</small>':''}</div>
+   <div class="ln">${oya?'賭けなし（親）':`賭け金 <b>${(r.bets[id]||0).toLocaleString()}</b>`}<span>チップ <b>${((+p.chips||0)-pre).toLocaleString()}</b></span></div>
+   <div class="ln">${r.phase==='wait'||r.phase==='count'?(r.ready[id]?'<span class="rd ok">準備完了</span>':'<span class="rd">準備中</span>'):!inR?'<span class="rd">次のラウンドから</span>':anim&&r.lastRoll.pid===id?'<span class="rd ok">サイコロを振っています…</span>':h?`<span class="dice">${h.dice.map(dieSVG).join('')}</span><span class="hn${['pinzoro','zoro','shigoro'].includes(h.k)?' good':['hifumi','menashi'].includes(h.k)?' bad':''}">${esc(h.name)}</span>`:turn===id?'<span class="rd ok">サイコロを振る番</span>':r.phase==='result'?'<span class="rd">振っていません</span>':'<span class="rd">待ち</span>'}</div>
+   ${net!==null?`<div class="net ${net>0?'plus':net<0?'minus':''}">${net>0?'+':''}${net.toLocaleString()}</div>`:''}</div>`}).join('')+
+  Array.from({length:Math.max(0,CCMAX-seats.length)},()=>'<div class="seat empty">空席</div>').join('');
+}
 document.addEventListener('click',e=>{
  const j=e.target.closest('[data-ccjoin]');if(j){sfx('select');send({t:'go',to:'chinchiro',room:j.dataset.ccjoin});return}
  const a=e.target.closest('[data-ccadd]');if(a){const r=ccMyRoom(),me=P(myId);if(!r||!me)return;const v=+a.dataset.ccadd;sfx('pickchip');send({t:'ccbet',a:v?Math.min(me.chips,(r.bets[myId]||0)+v):0});return}
  const rd=e.target.closest('[data-ccready]');if(rd){sfx('ccready');send({t:'ccready',on:rd.dataset.ccready==='1'});return}
+ const bo=e.target.closest('[data-ccborrow]');if(bo){sfx('pickchip');send({t:'ccborrow',a:+bo.dataset.ccborrow});return}
+ const rp=e.target.closest('[data-ccrepay]');if(rp){sfx('select');send({t:'ccrepay'});return}
+ const cp=e.target.closest('[data-cccpu]');if(cp){sfx('select');send({t:'cccpu',add:cp.dataset.cccpu==='1'});return}
  const ro=e.target.closest('[data-ccroll]');if(ro&&!ro.disabled){ro.disabled=true;ro.dataset.sent=1;send({t:'ccroll'})}});
 $('ccAuto').onclick=()=>{sfx('select');send({t:'go',to:'chinchiro',room:'auto'})};
-$('ccLeave').onclick=()=>{sfx('select');sceneHold=Date.now();setScene('cclobby');send({t:'go',to:'menu'})};
+$('ccLeave').onclick=()=>{const cr=ccMyRoom();if(cr&&(cr.phase==='play'||cr.phase==='result')){sfx('err');$('ccMsg').textContent='ゲーム中は卓を離れられません。終わるまで待ってください。';return}sfx('select');sceneHold=Date.now();setScene('cclobby');send({t:'go',to:'menu'})};
 function ccTickUI(){if(!S||scene!=='chinchiro')return;const r=ccMyRoom();if(!r){$('ccCount').hidden=true;return}const now=Date.now()+clockOff;
  if(r.phase==='count'){const sec=Math.max(0,Math.ceil((r.startAt-now)/1000));$('ccCount').hidden=!sec;$('ccCount').textContent=sec;if(sec!==ccLastSec&&sec>0){sfx('ccbeep',sec);ccLastSec=sec}}
  else{$('ccCount').hidden=true;ccLastSec=-1}
